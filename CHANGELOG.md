@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-01
+
+### Added
+
+- Plugin registration attributes can give each value as a named argument, for example `[CustomApi(UniqueName = "contoso_SplitCase", DisplayName = "Split Case")]`; copy `PluginRegistration.cs` from the `ppdo-cli-plugins` skill again to use it.
+- `dv plugin inspect` and `register` stop with an error when a required attribute value is missing, or when a value is given twice with different values.
+
+### Changed
+
+- `dv plugin migrate` prints the attributes in the named form, with each argument on its own line.
+- The `ppdo-cli-plugins` skill shows the named form as the preferred form; the constructor form still works.
+
+### Removed
+
+- `PluginRegistration.cs` has no version, and `dv plugin inspect` has no `attributesVersion`: ppdo-cli accepts the attributes of the current file, and ignores `PluginRegistrationInfo` in an older copy.
+- `spec from-solution` also finds a Custom API that a `[CustomApi(UniqueName = "...")]` attribute defines.
+
 ## [1.3.0] - 2026-11-27
 
 ### Added
@@ -242,7 +259,8 @@ First public release, on npm as `@ppdostudio/ppdo-cli`. Free to use under the pp
 - The config is JSON, with a JSON schema for editors.
 - `THIRD-PARTY-NOTICES` lists the open source packages bundled into ppdo-cli and their licences.
 
-[Unreleased]: https://github.com/PPDOStudio/ppdo-cli-release/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/PPDOStudio/ppdo-cli-release/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.4.0
 [1.3.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.3.0
 [1.2.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.2.0
 [1.1.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.1.0
