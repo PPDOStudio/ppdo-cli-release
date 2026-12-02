@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-03
+
+### Added
+
+- `dv data app` serves a local page in the look of a model-driven app to edit the records and links of a reference-data folder on their forms, and to commit only the records you select; it needs no environment and no sign-in.
+- `dv data metadata` writes the metadata of each table of the schema to `schema/metadata`, so that `dv data app` and its checks work with no environment.
+- The audit history of a record on the `dv data app` page is the git history of its lines and links.
+- `dv data configure` can sync the metadata files and add existing tables from an environment that you select on the page, adds a table to an overlay or removes it, and adds or removes the file of a table for one environment (a copy of the default file, or one with no rows).
+
+### Fixed
+
+- `dv data configure` no longer runs out of memory when it saves a record of a large data file (tens of thousands of lines): the diff of the save compares only the lines that changed.
+
+### Changed
+
+- `dv data configure` is a new page in the look of the tables area of Power Apps, for the schema only: tables, columns, row filters (FetchXML or OData), import rules, relationships and overlays, with a diff and a commit of the changed files. It no longer edits records, runs the export or builds the import command (use `dv data app`, `dv data export` and `dv data import`), and it needs an environment only to sync the metadata or add a table.
+- `dv data metadata` keeps each column of a table that the export can write, so that `dv data configure` adds a column with no environment.
+- `spec preview` uses the shared model-driven components of `dv data app` (shell, command bar, grid, fields); it looks the same.
+
 ## [1.4.0] - 2026-12-01
 
 ### Added
@@ -259,7 +278,8 @@ First public release, on npm as `@ppdostudio/ppdo-cli`. Free to use under the pp
 - The config is JSON, with a JSON schema for editors.
 - `THIRD-PARTY-NOTICES` lists the open source packages bundled into ppdo-cli and their licences.
 
-[Unreleased]: https://github.com/PPDOStudio/ppdo-cli-release/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/PPDOStudio/ppdo-cli-release/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.5.0
 [1.4.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.4.0
 [1.3.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.3.0
 [1.2.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.2.0
