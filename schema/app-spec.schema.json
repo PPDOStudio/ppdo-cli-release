@@ -1,0 +1,3013 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/PPDOStudio/ppdo-cli-release/main/schema/app-spec.schema.json",
+  "title": "ppdo-cli app spec",
+  "description": "An app spec for ppdo-cli spec validate, plan and apply. A spec file can include more spec files (include), whose sections are added to its own. specVersion rises only when an older ppdo-cli would read the file wrongly. The schema gives the fields and their types; spec validate also checks the names and references.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "specVersion",
+    "solution",
+    "tables"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "layer": {
+      "type": "string"
+    },
+    "specVersion": {
+      "type": "integer"
+    },
+    "solution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "uniqueName",
+        "publisher",
+        "prefix"
+      ],
+      "properties": {
+        "uniqueName": {
+          "type": "string"
+        },
+        "publisher": {
+          "type": "string"
+        },
+        "prefix": {
+          "type": "string"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "publisherDisplayName": {
+          "type": "string"
+        },
+        "optionValuePrefix": {
+          "type": "integer"
+        },
+        "description": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "solutions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "uniqueName"
+        ],
+        "properties": {
+          "uniqueName": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "include": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "choices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "options"
+        ],
+        "properties": {
+          "solution": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "label"
+                  ],
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "integer"
+                    },
+                    "color": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "tables": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/table"
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "type",
+          "tables"
+        ],
+        "properties": {
+          "solution": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "const": "many-to-many"
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "intersect": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "views": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/view"
+      }
+    },
+    "forms": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/form"
+      }
+    },
+    "charts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/chart"
+      }
+    },
+    "dashboards": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/dashboard"
+      }
+    },
+    "apps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/app"
+      }
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "table",
+          "key",
+          "rows"
+        ],
+        "properties": {
+          "table": {
+            "type": "string"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        }
+      }
+    },
+    "referenceData": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sourceRoots": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "builds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "path"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "npm",
+              "dotnet",
+              "pcf",
+              "command",
+              "file"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "command": {
+            "type": "string"
+          },
+          "script": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "webResources": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "file"
+            ],
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "html",
+                  "css",
+                  "js",
+                  "xml",
+                  "png",
+                  "jpg",
+                  "gif",
+                  "xap",
+                  "xsl",
+                  "ico",
+                  "svg",
+                  "resx"
+                ]
+              },
+              "displayName": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "integrity": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "build",
+              "name"
+            ],
+            "properties": {
+              "build": {
+                "type": "string"
+              },
+              "file": {
+                "type": "string"
+              },
+              "files": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "html",
+                  "css",
+                  "js",
+                  "xml",
+                  "png",
+                  "jpg",
+                  "gif",
+                  "xap",
+                  "xsl",
+                  "ico",
+                  "svg",
+                  "resx"
+                ]
+              },
+              "displayName": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "environmentVariables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "displayName"
+        ],
+        "properties": {
+          "solution": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "string",
+              "number",
+              "boolean",
+              "json"
+            ]
+          },
+          "default": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "roles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "solution": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "tables": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "user",
+                    "businessUnit",
+                    "parentChild",
+                    "organization"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "create": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "user",
+                        "businessUnit",
+                        "parentChild",
+                        "organization"
+                      ]
+                    },
+                    "read": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "user",
+                        "businessUnit",
+                        "parentChild",
+                        "organization"
+                      ]
+                    },
+                    "write": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "user",
+                        "businessUnit",
+                        "parentChild",
+                        "organization"
+                      ]
+                    },
+                    "delete": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "user",
+                        "businessUnit",
+                        "parentChild",
+                        "organization"
+                      ]
+                    },
+                    "append": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "user",
+                        "businessUnit",
+                        "parentChild",
+                        "organization"
+                      ]
+                    },
+                    "appendTo": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "user",
+                        "businessUnit",
+                        "parentChild",
+                        "organization"
+                      ]
+                    },
+                    "assign": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "user",
+                        "businessUnit",
+                        "parentChild",
+                        "organization"
+                      ]
+                    },
+                    "share": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "user",
+                        "businessUnit",
+                        "parentChild",
+                        "organization"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "privileges": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "none",
+                "user",
+                "businessUnit",
+                "parentChild",
+                "organization"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "plugins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "build"
+        ],
+        "properties": {
+          "build": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string"
+          },
+          "solution": {
+            "type": "string"
+          },
+          "exclude": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "keepUndeclared": {
+            "type": "boolean"
+          },
+          "assembly": {
+            "type": "string"
+          },
+          "integrity": {
+            "type": "string"
+          },
+          "package": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "customApis": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "uniqueName",
+          "plugin"
+        ],
+        "properties": {
+          "uniqueName": {
+            "type": "string"
+          },
+          "plugin": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "binding": {
+            "type": "string",
+            "enum": [
+              "global",
+              "table",
+              "tableCollection"
+            ]
+          },
+          "boundTable": {
+            "type": "string"
+          },
+          "isFunction": {
+            "type": "boolean"
+          },
+          "isPrivate": {
+            "type": "boolean"
+          },
+          "stepsAllowed": {
+            "type": "string",
+            "enum": [
+              "none",
+              "asyncOnly",
+              "syncAndAsync"
+            ]
+          },
+          "workflowEnabled": {
+            "type": "boolean"
+          },
+          "privilege": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "type"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "boolean",
+                    "dateTime",
+                    "decimal",
+                    "entity",
+                    "entityCollection",
+                    "entityReference",
+                    "float",
+                    "integer",
+                    "money",
+                    "picklist",
+                    "string",
+                    "stringArray",
+                    "guid"
+                  ]
+                },
+                "optional": {
+                  "type": "boolean"
+                },
+                "table": {
+                  "type": "string"
+                },
+                "displayName": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "type"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "boolean",
+                    "dateTime",
+                    "decimal",
+                    "entity",
+                    "entityCollection",
+                    "entityReference",
+                    "float",
+                    "integer",
+                    "money",
+                    "picklist",
+                    "string",
+                    "stringArray",
+                    "guid"
+                  ]
+                },
+                "optional": {
+                  "type": "boolean"
+                },
+                "table": {
+                  "type": "string"
+                },
+                "displayName": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "controls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "build"
+        ],
+        "properties": {
+          "build": {
+            "type": "string"
+          },
+          "solution": {
+            "type": "string"
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "file",
+                "integrity"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "file": {
+                  "type": "string"
+                },
+                "integrity": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "connectionReferences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "logicalName",
+          "displayName",
+          "connector"
+        ],
+        "properties": {
+          "solution": {
+            "type": "string"
+          },
+          "logicalName": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "connector": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "flows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "file"
+        ],
+        "properties": {
+          "solution": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "on",
+              "off"
+            ]
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "processes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file"
+        ],
+        "properties": {
+          "solution": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "organization": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        "environment": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  },
+                  "solution": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "passthrough": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "folders"
+        ],
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "folders": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "solution": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "removed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "since"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "table",
+              "column",
+              "key",
+              "relationship",
+              "choice",
+              "view",
+              "form",
+              "chart",
+              "dashboard",
+              "webresource"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "table": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "since": {
+            "type": "string"
+          },
+          "data": {
+            "type": "string",
+            "enum": [
+              "discard"
+            ]
+          },
+          "feature": {
+            "type": "string"
+          },
+          "replacedBy": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "filter": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "or"
+          ],
+          "properties": {
+            "or": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/filter"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "and"
+          ],
+          "properties": {
+            "and": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/filter"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "condition"
+          ],
+          "properties": {
+            "condition": {
+              "type": "string"
+            },
+            "uiname": {
+              "type": "string"
+            },
+            "uitype": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "table",
+        "from",
+        "to"
+      ],
+      "properties": {
+        "table": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "alias": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "inner",
+            "outer",
+            "any",
+            "not any",
+            "all",
+            "not all",
+            "exists",
+            "in",
+            "matchfirstrowusingcrossapply"
+          ]
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "intersect": {
+          "type": "boolean"
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "filter": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/filter"
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/link"
+          }
+        }
+      }
+    },
+    "column": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type",
+        "displayName"
+      ],
+      "properties": {
+        "solution": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "string",
+            "memo",
+            "email",
+            "url",
+            "phone",
+            "int",
+            "decimal",
+            "money",
+            "bool",
+            "date",
+            "datetime",
+            "choice",
+            "choices",
+            "lookup",
+            "bigint",
+            "image",
+            "file",
+            "customer"
+          ]
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "required": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "const": "recommended"
+            }
+          ]
+        },
+        "maxLength": {
+          "type": "integer"
+        },
+        "precision": {
+          "type": "integer"
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "choice": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "label"
+                ],
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "integer"
+                  },
+                  "color": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cascadeDelete": {
+          "type": "string",
+          "enum": [
+            "RemoveLink",
+            "Cascade",
+            "Restrict"
+          ]
+        },
+        "cascade": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "delete": {
+                  "type": "string",
+                  "enum": [
+                    "Cascade",
+                    "Active",
+                    "UserOwned",
+                    "NoCascade",
+                    "RemoveLink",
+                    "Restrict"
+                  ]
+                },
+                "assign": {
+                  "type": "string",
+                  "enum": [
+                    "Cascade",
+                    "Active",
+                    "UserOwned",
+                    "NoCascade",
+                    "RemoveLink",
+                    "Restrict"
+                  ]
+                },
+                "share": {
+                  "type": "string",
+                  "enum": [
+                    "Cascade",
+                    "Active",
+                    "UserOwned",
+                    "NoCascade",
+                    "RemoveLink",
+                    "Restrict"
+                  ]
+                },
+                "unshare": {
+                  "type": "string",
+                  "enum": [
+                    "Cascade",
+                    "Active",
+                    "UserOwned",
+                    "NoCascade",
+                    "RemoveLink",
+                    "Restrict"
+                  ]
+                },
+                "reparent": {
+                  "type": "string",
+                  "enum": [
+                    "Cascade",
+                    "Active",
+                    "UserOwned",
+                    "NoCascade",
+                    "RemoveLink",
+                    "Restrict"
+                  ]
+                },
+                "merge": {
+                  "type": "string",
+                  "enum": [
+                    "Cascade",
+                    "Active",
+                    "UserOwned",
+                    "NoCascade",
+                    "RemoveLink",
+                    "Restrict"
+                  ]
+                },
+                "archive": {
+                  "type": "string",
+                  "enum": [
+                    "Cascade",
+                    "Active",
+                    "UserOwned",
+                    "NoCascade",
+                    "RemoveLink",
+                    "Restrict"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "enum": [
+                    "Cascade",
+                    "Active",
+                    "UserOwned",
+                    "NoCascade",
+                    "RemoveLink",
+                    "Restrict"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "behavior": {
+          "type": "string",
+          "enum": [
+            "userLocal",
+            "dateOnly",
+            "timeZoneIndependent"
+          ]
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "text",
+            "textarea",
+            "richtext",
+            "json",
+            "tickersymbol",
+            "versionnumber",
+            "phoneticguide"
+          ]
+        },
+        "relationship": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "default": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        "trueLabel": {
+          "type": "string"
+        },
+        "falseLabel": {
+          "type": "string"
+        },
+        "autoNumber": {
+          "type": "string"
+        },
+        "audit": {
+          "type": "boolean"
+        },
+        "searchable": {
+          "type": "boolean"
+        },
+        "secured": {
+          "type": "boolean"
+        },
+        "maxSizeKB": {
+          "type": "integer"
+        },
+        "formula": {
+          "type": "string"
+        },
+        "calculated": {
+          "type": "string"
+        },
+        "rollup": {
+          "type": "string"
+        }
+      }
+    },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "solution": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "existing": {
+          "type": "boolean"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "plural": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "ownership": {
+          "type": "string",
+          "enum": [
+            "user",
+            "organization"
+          ]
+        },
+        "primaryName": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "displayName"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "displayName": {
+              "type": "string"
+            },
+            "maxLength": {
+              "type": "integer"
+            }
+          }
+        },
+        "activity": {
+          "type": "boolean"
+        },
+        "gridControl": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "parameters": {
+              "type": "object",
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "value": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "boolean"
+                          }
+                        ]
+                      },
+                      "column": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "dataSet": {
+              "type": "string"
+            },
+            "bind": {
+              "type": "string"
+            },
+            "formFactors": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "web",
+                  "tablet",
+                  "phone"
+                ]
+              }
+            }
+          }
+        },
+        "statusColors": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "statusReasons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "state"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "integer"
+              },
+              "state": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "color": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "transitionsTo": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "enforceStateTransitions": {
+          "type": "boolean"
+        },
+        "stateLabels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "hasActivities": {
+          "type": "boolean"
+        },
+        "hasNotes": {
+          "type": "boolean"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "settings": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "audit": {
+              "type": "boolean"
+            },
+            "changeTracking": {
+              "type": "boolean"
+            },
+            "quickCreate": {
+              "type": "boolean"
+            },
+            "duplicateDetection": {
+              "type": "boolean"
+            },
+            "connections": {
+              "type": "boolean"
+            },
+            "documentManagement": {
+              "type": "boolean"
+            },
+            "accessTeams": {
+              "type": "boolean"
+            },
+            "mailMerge": {
+              "type": "boolean"
+            },
+            "queues": {
+              "type": "boolean"
+            },
+            "mobileOffline": {
+              "type": "boolean"
+            },
+            "email": {
+              "type": "boolean"
+            },
+            "oneNote": {
+              "type": "boolean"
+            },
+            "knowledge": {
+              "type": "boolean"
+            },
+            "sla": {
+              "type": "boolean"
+            }
+          }
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/column"
+          }
+        },
+        "keys": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "columns"
+            ],
+            "properties": {
+              "solution": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "displayName": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "table",
+        "name"
+      ],
+      "properties": {
+        "solution": {
+          "type": "string"
+        },
+        "table": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "public",
+            "advancedfind",
+            "associated",
+            "quickfind",
+            "lookup",
+            "offline",
+            "copilot"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "default": {
+          "type": "boolean"
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "width": {
+                    "type": "integer"
+                  },
+                  "hidden": {
+                    "type": "boolean"
+                  },
+                  "sortable": {
+                    "type": "boolean"
+                  },
+                  "image": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "webResource",
+                      "function"
+                    ],
+                    "properties": {
+                      "webResource": {
+                        "type": "string"
+                      },
+                      "function": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "select": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sort": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "filter": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/filter"
+          }
+        },
+        "find": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/link"
+          }
+        },
+        "distinct": {
+          "type": "boolean"
+        },
+        "layout": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "jump": {
+              "type": "string"
+            },
+            "icon": {
+              "type": "boolean"
+            },
+            "preview": {
+              "type": "boolean"
+            },
+            "iconRenderer": {
+              "type": "string"
+            }
+          }
+        },
+        "fetchXml": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "file"
+              ],
+              "properties": {
+                "file": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        },
+        "layoutXml": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "file"
+              ],
+              "properties": {
+                "file": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "form": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "table",
+        "name"
+      ],
+      "properties": {
+        "solution": {
+          "type": "string"
+        },
+        "table": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "main",
+            "quickCreate",
+            "quickView",
+            "card"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "libraries": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "event",
+              "library",
+              "function"
+            ],
+            "properties": {
+              "event": {
+                "type": "string",
+                "enum": [
+                  "load",
+                  "save",
+                  "change"
+                ]
+              },
+              "column": {
+                "type": "string"
+              },
+              "library": {
+                "type": "string"
+              },
+              "function": {
+                "type": "string"
+              },
+              "parameters": {
+                "type": "string"
+              },
+              "passContext": {
+                "type": "boolean"
+              },
+              "enabled": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "order": {
+          "type": "integer"
+        },
+        "fallback": {
+          "type": "boolean"
+        },
+        "formXml": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "file"
+              ],
+              "properties": {
+                "file": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        },
+        "copyOf": {
+          "type": "string"
+        },
+        "otherTabs": {
+          "type": "string",
+          "enum": [
+            "keep",
+            "hide",
+            "remove"
+          ]
+        },
+        "header": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "column"
+                ],
+                "properties": {
+                  "column": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "readOnly": {
+                    "type": "boolean"
+                  },
+                  "hidden": {
+                    "type": "boolean"
+                  },
+                  "showLabel": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "related": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "relationship"
+                ],
+                "properties": {
+                  "relationship": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "tabs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tab"
+          }
+        }
+      }
+    },
+    "tab": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "sections"
+      ],
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "showLabel": {
+          "type": "boolean"
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "hidden": {
+          "type": "boolean"
+        },
+        "expanded": {
+          "type": "boolean"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/section"
+          }
+        }
+      }
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "items"
+      ],
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "columns": {
+          "type": "integer"
+        },
+        "showLabel": {
+          "type": "boolean"
+        },
+        "hidden": {
+          "type": "boolean"
+        },
+        "column": {
+          "type": "integer"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/formItem"
+          }
+        }
+      }
+    },
+    "formItem": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "column"
+          ],
+          "properties": {
+            "column": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "readOnly": {
+              "type": "boolean"
+            },
+            "wide": {
+              "type": "boolean"
+            },
+            "hidden": {
+              "type": "boolean"
+            },
+            "showLabel": {
+              "type": "boolean"
+            },
+            "control": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "parameters": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "value": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              }
+                            ]
+                          },
+                          "column": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "dataSet": {
+                  "type": "string"
+                },
+                "bind": {
+                  "type": "string"
+                },
+                "formFactors": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "web",
+                      "tablet",
+                      "phone"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "subgrid",
+            "table"
+          ],
+          "properties": {
+            "subgrid": {
+              "type": "string"
+            },
+            "table": {
+              "type": "string"
+            },
+            "view": {
+              "type": "string"
+            },
+            "lookup": {
+              "type": "string"
+            },
+            "relationship": {
+              "type": "string"
+            },
+            "rows": {
+              "type": "integer"
+            },
+            "showLabel": {
+              "type": "boolean"
+            },
+            "control": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "parameters": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "value": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              }
+                            ]
+                          },
+                          "column": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "dataSet": {
+                  "type": "string"
+                },
+                "bind": {
+                  "type": "string"
+                },
+                "formFactors": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "web",
+                      "tablet",
+                      "phone"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "timeline"
+          ],
+          "properties": {
+            "timeline": {
+              "const": true
+            },
+            "label": {
+              "type": "string"
+            },
+            "activities": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "showLabel": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    },
+    "chart": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "table",
+        "name",
+        "type",
+        "groupBy"
+      ],
+      "properties": {
+        "solution": {
+          "type": "string"
+        },
+        "table": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "column",
+            "bar",
+            "line",
+            "area",
+            "pie",
+            "doughnut",
+            "funnel"
+          ]
+        },
+        "groupBy": {
+          "type": "string"
+        },
+        "dateGrouping": {
+          "type": "string",
+          "enum": [
+            "day",
+            "week",
+            "month",
+            "quarter",
+            "year",
+            "fiscal-period",
+            "fiscal-year"
+          ]
+        },
+        "aggregate": {
+          "type": "string",
+          "enum": [
+            "count",
+            "countcolumn",
+            "sum",
+            "avg",
+            "min",
+            "max"
+          ]
+        },
+        "column": {
+          "type": "string"
+        },
+        "sort": {
+          "type": "string",
+          "enum": [
+            "descending",
+            "ascending"
+          ]
+        },
+        "presentationXml": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "file"
+              ],
+              "properties": {
+                "file": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        },
+        "id": {
+          "type": "string"
+        }
+      }
+    },
+    "dashboard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "solution": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "columns": {
+          "type": "integer"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "chart",
+                    "table",
+                    "view"
+                  ],
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "width": {
+                      "type": "integer"
+                    },
+                    "height": {
+                      "type": "integer"
+                    },
+                    "quickFind": {
+                      "type": "boolean"
+                    },
+                    "jumpBar": {
+                      "type": "boolean"
+                    },
+                    "viewPicker": {
+                      "type": "boolean"
+                    },
+                    "headerColor": {
+                      "type": "string"
+                    },
+                    "chart": {
+                      "type": "string"
+                    },
+                    "table": {
+                      "type": "string"
+                    },
+                    "view": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "list",
+                    "table"
+                  ],
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "width": {
+                      "type": "integer"
+                    },
+                    "height": {
+                      "type": "integer"
+                    },
+                    "quickFind": {
+                      "type": "boolean"
+                    },
+                    "jumpBar": {
+                      "type": "boolean"
+                    },
+                    "viewPicker": {
+                      "type": "boolean"
+                    },
+                    "headerColor": {
+                      "type": "string"
+                    },
+                    "list": {
+                      "type": "string"
+                    },
+                    "table": {
+                      "type": "string"
+                    },
+                    "views": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "rows": {
+                      "type": "integer"
+                    },
+                    "control": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "name"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "parameters": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              },
+                              {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                  "value": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "column": {
+                                    "type": "string"
+                                  },
+                                  "type": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "dataSet": {
+                          "type": "string"
+                        },
+                        "bind": {
+                          "type": "string"
+                        },
+                        "formFactors": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "web",
+                              "tablet",
+                              "phone"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "formXml": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "file"
+              ],
+              "properties": {
+                "file": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "app": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "uniqueName",
+        "name",
+        "areas"
+      ],
+      "properties": {
+        "solution": {
+          "type": "string"
+        },
+        "uniqueName": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "tables": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "areas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "groups"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "label",
+                    "items"
+                  ],
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "table"
+                            ],
+                            "properties": {
+                              "table": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "icon": {
+                                "type": "string"
+                              },
+                              "privileges": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "table",
+                                    "privilege"
+                                  ],
+                                  "properties": {
+                                    "table": {
+                                      "type": "string"
+                                    },
+                                    "privilege": {
+                                      "type": "string",
+                                      "enum": [
+                                        "Read",
+                                        "Write",
+                                        "Create",
+                                        "Delete",
+                                        "Append",
+                                        "AppendTo",
+                                        "Share",
+                                        "Assign",
+                                        "All"
+                                      ]
+                                    }
+                                  }
+                                }
+                              },
+                              "id": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "dashboard"
+                            ],
+                            "properties": {
+                              "dashboard": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "icon": {
+                                "type": "string"
+                              },
+                              "privileges": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "table",
+                                    "privilege"
+                                  ],
+                                  "properties": {
+                                    "table": {
+                                      "type": "string"
+                                    },
+                                    "privilege": {
+                                      "type": "string",
+                                      "enum": [
+                                        "Read",
+                                        "Write",
+                                        "Create",
+                                        "Delete",
+                                        "Append",
+                                        "AppendTo",
+                                        "Share",
+                                        "Assign",
+                                        "All"
+                                      ]
+                                    }
+                                  }
+                                }
+                              },
+                              "id": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "url",
+                              "label"
+                            ],
+                            "properties": {
+                              "url": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "icon": {
+                                "type": "string"
+                              },
+                              "privileges": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "table",
+                                    "privilege"
+                                  ],
+                                  "properties": {
+                                    "table": {
+                                      "type": "string"
+                                    },
+                                    "privilege": {
+                                      "type": "string",
+                                      "enum": [
+                                        "Read",
+                                        "Write",
+                                        "Create",
+                                        "Delete",
+                                        "Append",
+                                        "AppendTo",
+                                        "Share",
+                                        "Assign",
+                                        "All"
+                                      ]
+                                    }
+                                  }
+                                }
+                              },
+                              "id": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "settings": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "views": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "table",
+              "name"
+            ],
+            "properties": {
+              "table": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "forms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "table",
+              "name"
+            ],
+            "properties": {
+              "table": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "main",
+                  "quickCreate",
+                  "quickView",
+                  "card"
+                ]
+              }
+            }
+          }
+        },
+        "charts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "table",
+              "name"
+            ],
+            "properties": {
+              "table": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

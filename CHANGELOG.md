@@ -7,6 +7,87 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-05
+
+### Added
+
+- An app spec can have a `removed` section, the removal manifest: one entry for each table, column, key, many-to-many relationship, choice, view, form, chart, dashboard or web resource that left the spec on purpose. `spec plan` shows each one the environment still has as `remove`, and the new command `spec prune --manifest` removes them, in reverse dependency order, with mode `full` and a confirmation (`--yes` in a pipeline, `--check` to review). `spec apply` still never removes.
+- `spec plan` shows an element that is as the spec says but not in its solution as `update` with the detail `add to solution`, and `spec apply` adds it with `AddSolutionComponent` and changes nothing else.
+- `spec plan` compares the menu label (`displayName`) of a many-to-many relationship, and `spec apply` updates it.
+- `spec plan` and `spec apply` download a web resource, plugin assembly, plugin package or PCF control resource only when its `modifiedon` changed since an earlier plan, and skip the export of a passthrough entry whose source has not changed since the environment last matched it; `--full` compares each one again.
+- `spec apply --jobs <n>` writes up to n web resources or environment variables at a time.
+- `spec from-solution` lists each element, attribute and text of a source file that it reads but that no file uses as an `unread-part` gap, named by its tag path; `--strict` needs an accepted-gaps entry for each one, and a name can end with `*`.
+- `spec plan` and `spec apply` read the parts of the environment side by side, and the flows, processes, security roles, apps and PCF controls of a spec in parallel, at most 16 requests at a time.
+
+- `spec from-solution --verify` builds each view, form and dashboard again from the spec and compares it with the source, with no environment, and exits 2 when one differs.
+- `spec from-solution` lists each source file that it does not read as an `unread-source` gap and each component of another publisher as a `prerequisite` (counted apart), and `--strict` exits 2 when a gap is not in the accepted-gaps file (`--accepted-gaps <file>`).
+- The JSON Schema of an app spec ships as `schema/app-spec.schema.json` and in the release repository, and a spec can name it in `$schema`. `spec validate`, plan and apply warn of each key that the format does not have, with its path; a later release refuses such keys.
+- A file of a many-file app spec can name its `layer`, and `spec plan --layer <name>` and `spec apply --layer <name>` run only the steps of those layers; a step that needs a step of a layer left out is `missing`, with the layer named.
+- Charts, dashboards and security roles in an app spec can have an `id`: apply finds and creates each one with it, a new name with the same id is a rename, and one with the spec's name and another id is `missing`. A site map area, group or item can give its own `id`, and raw form XML can name a spec role as `{{role:<name>}}`.
+- `spec from-solution` writes the id of each view, form, chart, dashboard and role (but for the default views and forms of a new table) and the site map Ids, so each build environment gets them with the same ids.
+- An app spec can be many files: `include` names glob patterns of more spec files whose sections are added to the main spec, and a raw XML body can be `{ "file": "<path>" }`. `spec validate` gives each problem with its file and the path in that file, and a plan file's `specHash` covers every file.
+- `spec from-solution --split table` writes a file per table (with its views, forms and charts) and `--split solution` a file per solution, with raw XML in XML files.
+- An app spec can name `sourceRoots`: folders outside its Git repository (a sibling checkout) that builds may use.
+- A passthrough entry runs after the spec's flows, connection references, tables, columns, apps and web resources that its components name (a canvas app's `.meta.xml`, and `MissingDependencies` in `Solution.xml`), and one that is in neither the spec nor the environment makes the entry `missing` with its name in the plan, instead of a failed import during apply.
+- `spec apply --dry-run` now shows the plan and every request apply would send, step by step, with the publish, and writes nothing (it used to stop at the first write and report a failed step).
+- `spec plan` orders each step after the elements it names (a form after its libraries, columns and the views and charts its XML names, a flow after its connection references, data after the keys), and keeps the order it had as the tie-break.
+- A `missing` step no longer stops `spec apply`: apply runs every step that does not need it, ends `partial` with the `missing` and `blocked` steps listed, and exits 2. A flow that should be on whose connection reference is not bound is created off, with a note, instead of being `missing`.
+- An app spec table can have `statusReasons` and `stateLabels`: apply adds the Status Reasons a table lacks, renames them and its states, and sets their colours, and `spec from-solution` writes them from the source instead of dropping them.
+- `spec plan --out <file>` writes a plan file (each step with an id, the fields that change and an estimate of its time), and `spec apply --events <file>` writes each step to a file as it runs.
+- `ppdo-cli spec view` shows a plan file in your browser, with a drill-down by table to each change, and follows an apply live from its events file, measured against the plan that apply started from. `--events <folder>` follows the newest events file in the folder, so the page moves on to a run that continues one that stopped.
+- `spec view` shows each source build and each part of the environment read as they run, and then the plan or the apply, from the events that `spec plan --events` (new), `spec apply --events` and `spec build --events` (new) write; it also waits for a plan file that does not exist yet.
+- An app spec main form can list the relationships its Related menu shows (`related`, each with its own label if given): the form hides every other relationship of the table and the process items.
+- An app spec navigation item can name the privileges a user needs to see it (`privileges`), as the site map's `Privilege` elements.
+- `spec apply` creates one-target lookups and many-to-many relationships in batches of 100 through one import of the spec's solution, which is about ten times faster than one Web API request each. The import holds each table without its metadata, so it does not change the table (also for an existing table such as account). `--import-batch <n>` sets the batch size, and `0` sends each to the Web API. If an import fails, apply creates those steps one at a time, and the events file has an `import` line for each import.
+
+### Changed
+
+- The plan file of `spec plan --out` gives typed changes (each field with what it is and will be) for global choices, web resources, PCF controls, plugin packages, environment variables, connection references, flows, processes, security roles, settings, views, forms, charts, dashboards and apps too, so `spec view` shows them; a security role gets one change for each privilege, an environment variable's value only what it will be, and a view, form, chart, dashboard or app names the part that differs (for example a view's query or columns, or an app's navigation); a reference-data step gives how many records of each table it creates and updates and how many links it adds, and a passthrough step each component it creates or updates.
+- `spec plan` compares more: it reports a key whose columns differ, a many-to-many relationship whose intersect table differs, a table whose ownership or activity kind differs or that has notes or activities the spec turns off, and a web resource whose type differs as `missing`, and `spec apply` turns on a table's notes and activities and updates a web resource's display name and description.
+- `spec from-solution` sorts each list of the spec by name and writes no solution versions unless you give `--versions`, so a new export of the same solutions gives the same spec.
+- `spec validate` now prints every problem as JSON (`valid`, and `problems` with the path, file and message of each) before it exits 2, and a valid spec's summary gives the size of each section in `counts`.
+- The help of `spec apply` gives the whole step order and what apply does to choices.
+- A `spec apply` step that takes privileges from a security role or components from an app is marked `removes` in the plan and runs only with the new `--allow-remove`; without it, apply runs the rest and lists the step in `held`.
+- `spec plan` no longer builds source projects unless it has `--build`: it uses the outputs of `spec build`, and stops with that command when one is stale.
+- A build path or input must be in the spec's Git repository or in `sourceRoots`; a path through a symbolic link, and a `file` build of a file that Git ignores, are refused.
+- The first time ppdo-cli runs a spec build, and when its command changes, a person approves it at a terminal, or with `ppdo-cli approval grant` when an agent runs the command.
+
+### Fixed
+
+- `spec preview` and `spec view` no longer abort Node on Windows when the spec folder is reached by a short (8.3) name, such as a temp folder under a long user name; they watch the real path.
+- `dv data import` creates a record that is inactive in its data file as active and then sets its state in a new last phase, so a table that refuses an inactive status in a create (`0x80048408`) no longer stops the import; a state that could not be set is a `state` failure, and the next import sets it.
+- `spec plan` no longer shows a form as an update after someone saves it in the form designer: an empty header or footer, `headerdensity` and the default display rule (order 0, fallback, everyone) that the designer adds count as no difference.
+- `spec apply` no longer leaves a form, view, chart, dashboard or app with no name label when it clears its description (as it did on the first update of each new table's main form), which made a managed import of an export of the solution fail with "Attribute 'name' cannot be NULL"; `spec plan` shows such a form, view, chart or dashboard as an `update` (`nameLabel`), and `spec apply` repairs it.
+- `spec from-solution` gives a second plugin, plugin package or PCF build of a project whose name starts with a digit a build name that starts with a letter, so `spec validate` accepts it (it gave `1abc-plugins-2`).
+- `spec apply` gives a metadata create 5 minutes and the publish 15 minutes instead of the 2-minute socket limit, takes a create that timed out as done when the environment has it, and publishes the PCF controls of a run once instead of once for each control.
+- When the update of an active classic process fails, `spec apply` turns the process on again, and a failed role or app step now names the request that failed.
+- A column's new label now shows in the plan for the generated forms that show the column, so one apply reaches an all-ok plan after a rename.
+- Before configuration data, `spec apply` waits until each alternate key it created is active.
+- `spec apply` now finds a classic process by its workflow id and a cloud flow by its id, so two processes, or two flows with ids, can have one name; validate refuses two flows with one name unless each has an id.
+- `spec apply` now publishes what it changed when a later step fails, so a run again ends published. `--publish-all` publishes each part of the spec, for an environment that `--no-publish` or a failed publish left unpublished, and the output lists `unpublished` when nothing was published.
+- `spec from-solution` now merges the form changes of a later solution (`solutionaction` Added, Modified, Removed) onto the full form of an earlier one, as the solution import does, so a layered form is whole in the spec and no longer fails apply.
+- Apply no longer refuses a raw form, or a form the environment has, that holds a control id more than once, which Dataverse accepts (some Microsoft and exported forms have them).
+- A form that a raw form names (a quick view control) is now created before it.
+- The form check now finds a column whose logical name has capitals (such as `msdyn_agentType` on systemuser), which it reported as not on the table.
+- A passthrough folder whose file holds several components (such as `Templates/EmailTemplates.xml`) now imports with the root component of each, found by the id the file gives it.
+- A raw form whose display conditions name a security role by its role template id (as an exported form does) is now written with the environment's role id, so the next plan shows it as `ok` instead of changing it again.
+- Apply now creates charts before forms, so a raw form can show a chart of the same spec.
+- A form built from the spec now gives each tab, section and cell its own id, also when a section has no name or another form of the table (a quick view, card or quick create form) has the same name. Dataverse keeps one label for each id, so such forms took each other's labels.
+- `spec plan` accepts either label on a tab, section or cell that two raw forms of the spec share by id (a form and its copy in the source), and treats an empty element written as `<x></x>` or `<x />` as the same, so these forms no longer show as changed after each apply.
+- Apply leaves out a custom control for no form factor (`formFactor="-1"`) from a raw form, as the solution import does: the Web API refused the form with it.
+- A raw XML reference to a spec form with an `id` now uses that id, so it works before apply publishes the form's new name.
+- A form now names each sub-grid's relationship as the environment has it: Dataverse refused a form whose relationship name differed only in case.
+- A raw form that holds only changes to a form no solution holds in full (a Microsoft form) now applies: apply merges the changes onto the form the environment has, and the next plan shows it as `ok`.
+- A raw view whose nested grid shows another spec view now applies: the layout names the inner view as `{{view:<table>:<name>}}` (which `spec from-solution` writes), the plan creates the inner view first, and apply puts in its id in the environment.
+- `spec plan` recognizes mixed-case relationship names after a solution import stores them in lowercase, so apply does not try to create them again.
+- `spec plan` reports a `statusColors` label that a new table will not have as `missing`, instead of an update that apply could not make.
+- The Status Reason step runs before the views, forms and data that name a Status Reason.
+- `spec plan` puts a formula, calculated or rollup column after the computed columns of its table that it reads, so apply no longer fails with "isn't recognized" when one formula column uses another.
+- `spec plan` reports as `missing`, instead of `ok`, a lookup that exists with other targets, a choice column that uses another global choice (or its own options), and a many-to-many relationship whose name links other tables, because apply cannot change them.
+- `spec plan` reports a key on a table that the environment does not have, and that the spec does not create, as `missing` instead of `create`.
+- `spec build` saves each build as it finishes, so when a later build fails, the next `spec plan` or `spec apply` builds only what is not done.
+- `spec from-solution` gives the public views and the forms of an existing table (such as contact or task) their source id, so apply changes a managed view or form that the solution customised in place, instead of stopping on its name.
+
 ## [1.5.0] - 2026-12-03
 
 ### Added
@@ -90,6 +171,7 @@ The first version after the beta: ppdo-cli now follows Semantic Versioning and i
 ### Changed
 
 - The sign-in pages of `auth login` and the PAT page have the look of the other ppdo-cli pages, in light and dark.
+
 
 ## [1.0.0-beta.7] - 2026-11-24
 
@@ -278,7 +360,8 @@ First public release, on npm as `@ppdostudio/ppdo-cli`. Free to use under the pp
 - The config is JSON, with a JSON schema for editors.
 - `THIRD-PARTY-NOTICES` lists the open source packages bundled into ppdo-cli and their licences.
 
-[Unreleased]: https://github.com/PPDOStudio/ppdo-cli-release/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/PPDOStudio/ppdo-cli-release/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.6.0
 [1.5.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.5.0
 [1.4.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.4.0
 [1.3.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.3.0
