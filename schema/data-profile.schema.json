@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/PPDOStudio/ppdo-cli-release/main/schema/data-profile.schema.json",
+  "title": "ppdo-cli reference data: an import profile",
+  "description": "profiles/<name>.yaml in a reference-data folder: the tables and relationships that 'ppdo-cli dv data import', 'dv data delete' and 'dv data export' use, with the rules of each table: the defaults of the profile, then the rules that a table gives itself. Select it with --profile <name>; a folder with one profile uses it. The data files hold only records: the columns of a table are the keys of its records.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "tables"],
+  "properties": {
+    "version": {
+      "const": 2,
+      "description": "The version of this format. Version 1 put the tables in groups; ppdo-cli dv data app (Settings) converts such a profile."
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What this profile deploys, for a person."
+    },
+    "defaults": {
+      "$ref": "#/$defs/rules",
+      "description": "The rules of each table that does not give the rule itself. A rule that the defaults do not give has its own default value."
+    },
+    "tables": {
+      "type": ["object", "null"],
+      "description": "The tables of the profile, by logical name. Only these tables are imported, deleted or exported. Leave the value empty to use the defaults; a rule of the table replaces the rule of the defaults. The import order comes from the lookups.",
+      "propertyNames": { "$ref": "#/$defs/logicalName" },
+      "additionalProperties": {
+        "oneOf": [
+          { "type": "null" },
+          { "$ref": "#/$defs/table" }
+        ]
+      }
+    },
+    "relationships": {
+      "type": ["object", "null"],
+      "description": "The many-to-many relationships of the profile, by schema name: each has a file relationships/<name>.yaml. Leave the value empty to only add links.",
+      "propertyNames": { "$ref": "#/$defs/relationshipName" },
+      "additionalProperties": {
+        "oneOf": [
+          { "type": "null" },
+          { "$ref": "#/$defs/relationship" }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "logicalName": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "The logical name of a table or a column (lower case)."
+    },
+    "relationshipName": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+      "description": "The schema name of a many-to-many relationship."
+    },
+    "rules": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "write": { "$ref": "#/$defs/write" },
+        "nullValues": { "$ref": "#/$defs/nullValues" },
+        "missingLookup": { "$ref": "#/$defs/missingLookup" },
+        "delete": { "$ref": "#/$defs/delete" },
+        "bypass": { "$ref": "#/$defs/bypass" },
+        "batchSize": { "$ref": "#/$defs/batchSize" }
+      }
+    },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "match": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": { "$ref": "#/$defs/logicalName" },
+          "description": "The match key. Only the primary key column is supported in this version: a record is identified by its GUID, in each environment. Leave it out, or write the primary key column."
+        },
+        "filter": {
+          "type": "string",
+          "minLength": 1,
+          "description": "An OData $filter expression: the records of the target table that the profile manages. A filter never deletes by itself. With delete mode mirror, only a record inside the filter and not in the data file is deleted. The export reads only the records inside the filter. The import writes each record of the data file."
+        },
+        "fetchXmlFilter": {
+          "type": "string",
+          "minLength": 1,
+          "description": "FetchXML <filter> and <link-entity> elements, or a full <fetch> document as in a Configuration Migration Tool schema (its <entity> gives the elements). Use it only when $filter cannot give the same result. Not with filter."
+        },
+        "write": { "$ref": "#/$defs/write" },
+        "nullValues": { "$ref": "#/$defs/nullValues" },
+        "missingLookup": { "$ref": "#/$defs/missingLookup" },
+        "delete": { "$ref": "#/$defs/delete" },
+        "bypass": { "$ref": "#/$defs/bypass" },
+        "batchSize": { "$ref": "#/$defs/batchSize" },
+        "columns": {
+          "type": "object",
+          "description": "Rules for single columns, by logical name. A column rule replaces the rule of the table.",
+          "propertyNames": { "$ref": "#/$defs/logicalName" },
+          "additionalProperties": { "$ref": "#/$defs/column" }
+        }
+      }
+    },
+    "column": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "write": {
+          "enum": ["upsert", "create"],
+          "default": "upsert",
+          "description": "create: write this column only when the import creates the record."
+        },
+        "missingLookup": { "$ref": "#/$defs/missingLookup" },
+        "nullValues": { "$ref": "#/$defs/nullValues" }
+      }
+    },
+    "write": {
+      "enum": ["upsert", "create"],
+      "default": "upsert",
+      "description": "upsert: create and update. create: a seed table: create the records that are missing, and never update a record that exists (the import lists it as kept); --write-upsert updates it in one run."
+    },
+    "nullValues": {
+      "enum": ["clear", "ignore"],
+      "default": "clear",
+      "description": "What a null in the data file does in the import. clear: remove the value in the target environment. ignore: do nothing, so a record that exists keeps its value and a new record gets the default value of Dataverse."
+    },
+    "missingLookup": {
+      "enum": ["error", "skip"],
+      "default": "error",
+      "description": "What the import does when it cannot find the target of a lookup. error: stop before the first write. skip: write the record without the column, and report it."
+    },
+    "deleteMode": {
+      "enum": ["off", "manifest", "mirror"],
+      "default": "off",
+      "description": "off: delete nothing. manifest: delete the records of the deletion log (.deleted), which the export writes when a record is deleted in the source environment. mirror: also delete each record of the target table that is inside the filter and not in the data file."
+    },
+    "delete": {
+      "description": "The delete rules: a delete mode (the short form of { mode: <mode> }), or a map with mode and action. With no delete rules, dv data delete deletes nothing in the table, and the import never deletes. A reference table (an end of a relationship with no data file) must have mode off.",
+      "oneOf": [
+        { "$ref": "#/$defs/deleteMode" },
+        { "$ref": "#/$defs/deleteRules" }
+      ]
+    },
+    "deleteRules": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": { "$ref": "#/$defs/deleteMode" },
+        "action": {
+          "enum": ["delete", "deactivate"],
+          "default": "delete",
+          "description": "delete: delete the record. deactivate: set statecode to inactive (the table needs statecode)."
+        }
+      }
+    },
+    "bypassPlugins": {
+      "enum": ["none", "sync", "async", "all"],
+      "default": "none",
+      "description": "Skip custom synchronous logic, custom asynchronous logic, or the two, for the writes of these tables. Needs a group of the configuration in the mode full."
+    },
+    "bypass": {
+      "description": "The bypass rules: a plug-in bypass (the short form of { plugins: <value> }), or a map with plugins, steps and flows.",
+      "oneOf": [
+        { "$ref": "#/$defs/bypassPlugins" },
+        { "$ref": "#/$defs/bypassRules" }
+      ]
+    },
+    "bypassRules": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "plugins": { "$ref": "#/$defs/bypassPlugins" },
+        "steps": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+          },
+          "description": "Skip only these plug-in steps."
+        },
+        "flows": {
+          "type": "boolean",
+          "default": false,
+          "description": "true: do not start cloud flows for the writes of these tables."
+        }
+      }
+    },
+    "batchSize": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000,
+      "description": "The number of records in one bulk request."
+    },
+    "relationship": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "delete": {
+          "description": "off: only add links. manifest: also remove the links of the deletion log (.deleted), which the export writes when a link is removed in the source environment. mirror: also remove a link of a listed record when the link is not in the data file. A delete mode, or the map { mode: <mode> }.",
+          "oneOf": [
+            { "$ref": "#/$defs/deleteMode" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": { "mode": { "$ref": "#/$defs/deleteMode" } }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

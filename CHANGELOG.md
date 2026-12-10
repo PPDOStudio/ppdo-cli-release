@@ -7,6 +7,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-10
+
+### Added
+
+- `dv data import`, `dv data delete` and `dv data export` take `--profile <name>` to select an import profile; it is required only when the folder has more than one profile.
+- `dv data export --only <table> --columns <a>,<b>` adds columns to a table, also for the first export of a new table.
+- The `dv data app` page can add a column, remove a column (with its overlay values and its column rules in the profiles) and add a table; Add column warns when a profile would clear the new column in the environments.
+- An app spec `referenceData` entry can be `{ folder, profile }`, to import a folder with more than one profile.
+
+### Changed
+
+- **Breaking:** the reference-data folder of `dv data` has a new format, with data files that hold only records and import profiles that give the rules; the old format (`schema/` and `data/`) is not read, so convert an old folder one time.
+- **Breaking:** a data file of `dv data` starts with a schema header (`schema.columns`) that gives the columns the export writes, in their order, with the records under `records:`; a record folder has `.schema.yaml`, `--columns` adds to the header, `convert` writes it, and the app has Edit columns and Write schema headers (a file with no header is still read).
+- **Breaking:** an import profile has version 2: `defaults` gives the rules of each table, and each table under `tables` gives only the rules that are different (`delete: mirror` and `bypass: all` are short forms). A profile of version 1, with the tables in groups, is refused; the Settings area of `dv data app` converts it with Convert, and keeps the rules of each table and the comments.
+- The `dv data app` page has two areas, Data and Settings, with an area switcher at the bottom of the site map; Settings edits the import profiles (defaults, one grid of the tables with the rules of each, column rules, relationships), the overlays and environment files, and syncs the metadata.
+- The Changes page of `dv data app` lists the changed profile, metadata, overlay and environment files with their diff, next to the records, and one commit can include both.
+- `dv data app` takes `--env` to select the environment that Sync metadata and Read new tables offer first.
+- The JSON Schema of `dv data` is now `schema/data-profile.schema.json`, for the import profiles, in place of `reference-data.schema.json`.
+- `dv data convert` writes the new folder format and the profile `profiles/default.yaml`.
+- `dv data import` leaves out the overlay files of a table that the profile does not name, as it does for `--only`.
+- A record that `dv data app` deletes while a profile is not valid goes to the deletion log, with a warning, as its delete mode is not known.
+- `project init` writes the `.gitattributes` line for the files of file and image columns at `reference-data/files/` (template version 3).
+
+### Removed
+
+- `dv data init` is removed, because a folder has no schema files.
+- `dv data configure` is removed: its profile editor is the Settings area of `dv data app`.
+- The `dv data` settings `perEnvironment`, `layout`, `files.name` and the column `file` are removed; an environment file or a folder of record files is the setting.
+
+### Fixed
+
+- `dv data app` opens a large reference-data folder much faster, and its Changes page no longer runs git one time for each changed file: it reads each data file one time, and uses fewer runs of git.
+- A save in `dv data app` no longer reads each data file of the folder again: the form of a large folder no longer shows "Unsaved" for seconds after the save, or asks to discard changes that are already in the file.
+- The messages of the form and the grid of `dv data app`, for example the message of an overlay, show all their lines.
+- The help of `dv data app` gives the defaults of an import profile, not its groups.
+
 ## [1.6.0] - 2026-12-05
 
 ### Added
@@ -360,7 +396,8 @@ First public release, on npm as `@ppdostudio/ppdo-cli`. Free to use under the pp
 - The config is JSON, with a JSON schema for editors.
 - `THIRD-PARTY-NOTICES` lists the open source packages bundled into ppdo-cli and their licences.
 
-[Unreleased]: https://github.com/PPDOStudio/ppdo-cli-release/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/PPDOStudio/ppdo-cli-release/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.7.0
 [1.6.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.6.0
 [1.5.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.5.0
 [1.4.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.4.0

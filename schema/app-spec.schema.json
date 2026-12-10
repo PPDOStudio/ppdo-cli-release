@@ -255,7 +255,26 @@
     "referenceData": {
       "type": "array",
       "items": {
-        "type": "string"
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "folder"
+            ],
+            "properties": {
+              "folder": {
+                "type": "string"
+              },
+              "profile": {
+                "type": "string"
+              }
+            }
+          }
+        ]
       }
     },
     "sourceRoots": {
