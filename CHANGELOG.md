@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-17
+
+### Added
+
+- An app spec's model-driven apps can have Power Fx command bar buttons (`apps[].commands`) on a table's form, grid, sub-grid or associated grid: `spec apply` writes them and their command library, `spec plan` shows a changed formula or button as an update, `spec from-solution` reads them back, and `spec preview` shows them.
+- A command bar button can run a JavaScript function of a web resource (`"onSelect": { "library", "function", "parameters" }`); an app whose buttons are all JavaScript gets no command library.
+- A command bar button's `icon` can be an SVG file next to the spec or `{ "webResource": "<name>" }`, and `spec validate` warns about an icon name that the model-driven client does not draw (it shows the puzzle piece).
+- `spec build` and the new `spec icons` write a default icon file (`icons/ppdo-default/<name>.svg`, a coloured line icon with no box for the kind of table, else a table of rows; `"defaultIcons": "boxed"` in `solution` gives a white emblem on a coloured tile) for each table the spec creates, and each app navigation item of a custom table or a dashboard, that has no `icon`, and name it in the spec, so the app never shows Dataverse's puzzle-piece icon.
+- `spec validate` and `spec plan` warn about a table or navigation item with no icon, and `spec preview` shows its default icon with a preview note; plan and apply use only the icons the spec names. `"icon": false` keeps a table or item without one, and `"defaultIcons": false` in `solution` turns the defaults off.
+- A structured main form can show a quick view form of the row a lookup points to (`{ "quickView": "<form>", "table": "<target>", "lookup": "<column>" }`). `spec from-solution` writes a quick view control of the source as this item when the quick view form is in the solution, and `spec preview` shows its fields.
+- A main form can be the `default` form of its table: apply gives it order 0 and the table's other main forms in the spec that give no order 1, so the app opens it instead of the generated "Information" form. `spec preview` opens forms in their `order`, and shows only the main forms an app's `forms` list names.
+- `spec prune --out <file>` writes the plan file of the prune (`operation: "prune"`, each removal with an estimate), and `--events <file>` writes the plan and then each removal while prune runs, so `spec view` shows the removals before the confirmation and follows the prune live, as it does for an apply.
+- An app's `views`, `forms` and `charts` can name a platform component by its `id` alone (`{ "id": "<guid>" }`, with `table` and `name` as an optional description), such as the All Accounts view or the account card form, which have the same id in each environment. `spec from-solution` writes each view, form or chart of a source app that the spec does not hold this way, with the table and name from the solution's `MissingDependencies`, instead of leaving it out of the app.
+
+### Changed
+
+- `spec apply` saves the quick find views of a run in one import of the spec's solution (in batches of `--import-batch`), not one import each. If the import fails, apply saves them one at a time.
+- `spec apply` reads the system job of its own solution imports (lookups, many-to-many relationships, quick find views, PCF controls, passthrough folders) every 1 to 3 seconds instead of every 3 to 15, so it no longer waits up to 15 seconds after an import has finished.
+
+### Fixed
+
+- `spec plan` no longer shows a security role as an update that removes the six knowledge article attachment (`msdyn_kbattachment`) privileges that Dataverse gives every new role; `spec from-solution` leaves them out of a role, as it does the SharePoint ones.
+- `spec preview` updates the row with the same `key` when a later data block for the table gives it again, as `spec seed` does, instead of showing it twice.
+- `spec preview` view filters match a Status, Status Reason or choice column by its value (`statecode eq 0`), and a Yes/No column by 1, 0, true, false, yes, no or its own labels; a data row can also give a choice by its value.
+- `spec preview` runs the relative date filters `yesterday`, `tomorrow`, `this-week`, `last-week`, `next-week` (weeks start on Monday), `this-month`, `last-month`, `next-month`, `last-year`, `next-year`, `last-seven-days`, `next-seven-days` and `next-x-`/`last-x-weeks` and `-months`, and a condition it cannot run no longer makes an `or` match every row: it is left out of its group and still listed in the preview notes.
+- `spec validate` reports a quick view form with more than one tab, a tab of more than one column, a section of more than one column, a timeline or a custom control, which Dataverse refuses at apply; `spec preview` shows a quick view's sections stacked in one column, with their labels and sub-grids.
+- `spec apply` creates a table whose spec secures a column (`secured: true`): Dataverse refuses a new table with a secured column ("An unexpected error occurred", 0x80040216), so apply creates the table and its columns unsecured and then secures those columns. A new column on an existing table is also created and then secured.
+- `spec plan` no longer shows a change on a card form whose saved XML has empty cells after the last control (Dataverse gives a new table's card form a footer of four cells with three controls).
+- `spec apply` puts a new column on an existing form in one run: Dataverse can leave a column it created a moment ago out of the table's metadata for some seconds, so the form step failed with "fields not on <table>" and the publish with "... doesn't contain attribute with Name = ...", and only a second apply finished. Apply now reads the columns again past the metadata cache (`Consistency: Strong`), waiting up to about 30 seconds, before it refuses a form, and publishes again (after 10, 20 and 30 seconds) when the publish does not find a column yet.
+- `spec plan` and `spec apply` add the Activities table (`activitypointer`) to a model-driven app that names it in its `tables` or navigation, with a solution import of the app, as the Web API cannot add it; before, they skipped it and the plan said `ok`.
+- When an app has the Activities table and the spec no longer names it, the plan shows the removal, and apply gives an error when Dataverse refuses it.
+- `spec from-solution` keeps the Activities table in an app's `tables` when only a sub-grid of a form also names it.
+
 ## [1.7.0] - 2026-12-10
 
 ### Added
@@ -396,7 +429,8 @@ First public release, on npm as `@ppdostudio/ppdo-cli`. Free to use under the pp
 - The config is JSON, with a JSON schema for editors.
 - `THIRD-PARTY-NOTICES` lists the open source packages bundled into ppdo-cli and their licences.
 
-[Unreleased]: https://github.com/PPDOStudio/ppdo-cli-release/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/PPDOStudio/ppdo-cli-release/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.8.0
 [1.7.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.7.0
 [1.6.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.6.0
 [1.5.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.5.0
