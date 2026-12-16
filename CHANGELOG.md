@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-17
+
+### Added
+
+- New command `dv plugin unpack <file.dll> --folder <src>` writes a built plug-in DLL, its plug-in types, its steps with their images, and its Custom APIs into an unpacked solution folder as `pac` does, offline: the assembly id comes from `[assembly: PluginAssembly(Id = "...")]` or `--assembly-id`, each plug-in type id from `[PluginType(Id = "...")]` on its class, and each step, image and custom message id from `[PluginStep]`, so the code is the source of each id: none is derived, the ids are the same in each environment, and no data file is in source control. The files are as an export writes them: the images of a step in name order, no description for a Custom API parameter whose attribute gives none, and `<SolutionPluginAssemblies />` and `<SdkMessageProcessingSteps />` in `Customizations.xml`, without which the import skips the assembly and fails on its first Custom API. `--assembly`, `--steps` and `--apis` write only those parts.
+- New command `dv plugin prune --manifest <inspect.json>` deletes from an environment the plug-in types that a DLL no longer has (`--types`, before the import) and the steps and images that it no longer declares (`--steps`, after the import), in one change set, with mode `full` and a confirmation (`--yes` in a pipeline, `--check` to review).
+- New command `dv plugin version <file.dll> --folder <src> --build <n>` sets the version of a plug-in solution: the installed version when the environment has the same DLL, so that the deployment skips it, and `<major>.<minor>.<build>.0` when it does not. It also writes the version file of the solution.
+- `dv plugin prune` unbinds a Custom API whose plug-in type is gone or renamed before it deletes the type, so the import binds the API to its new class in the same deployment; it changes nothing else of the API. It first removes an unmanaged layer of a managed Custom API (a change made in the environment), which would keep the type. `--steps` binds a Custom API that is still not on the type of its class.
+- `dv plugin inspect` shows the `classes` of the DLL, the `id` of each image and the `messageId` of a step, which `dv plugin prune` reads.
+- New `PluginStep` properties `PreImageId`, `PostImageId` and `MessageId` in `PluginRegistration.cs`: `dv plugin unpack` needs an id on each image and the `sdkmessageid` of a message other than Create, Update, Delete, Retrieve and Associate, and `dv plugin register` creates an image with its id.
+- New attributes in `PluginRegistration.cs`: `[PluginType(Id, FriendlyName, Description)]` on a plug-in class and `[assembly: PluginAssembly(Id)]`. `dv plugin inspect` shows them, `dv plugin register` creates a new plug-in type with that id, and `dv plugin prune` lists a renamed class that keeps its type id in `renamed`: Dataverse cannot rename a plug-in type, so prune deletes the old type before the import, and the import makes it again with the same id and the same step ids.
+
+### Fixed
+
+- `dv plugin register --solution` adds a Custom API, parameter, property or step that exists but is not yet in the solution; before, Dataverse refused it ("DoNotIncludeSubcomponents can not be set to true on non Entity root") and the steps were not registered.
+- `spec apply` adds an unchanged web resource, choice, security role, dashboard or app to its solution without the same error.
+
 ## [1.8.0] - 2026-12-17
 
 ### Added
@@ -429,7 +446,8 @@ First public release, on npm as `@ppdostudio/ppdo-cli`. Free to use under the pp
 - The config is JSON, with a JSON schema for editors.
 - `THIRD-PARTY-NOTICES` lists the open source packages bundled into ppdo-cli and their licences.
 
-[Unreleased]: https://github.com/PPDOStudio/ppdo-cli-release/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/PPDOStudio/ppdo-cli-release/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.9.0
 [1.8.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.8.0
 [1.7.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.7.0
 [1.6.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.6.0
