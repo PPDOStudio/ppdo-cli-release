@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-21
+
+### Added
+
+- `dv data` profiles have `lookupKeys`: a lookup to a unit, a unit group or a currency is written as the values of its key (`{ isocurrencycode: NZD }`) and found in each environment, so one data file works everywhere.
+- `dv data import` follows the metadata for what a create and an update write, and warns for a column that an update cannot change.
+- The schema `data-profile.schema.json` has `lookupKeys`.
+
+### Fixed
+
+- `dv data metadata --check` reports a metadata file of `product` or `productpricelevel` as out of date until `dv data metadata` is run again.
+- `dv data export` and `dv data import` of `productpricelevel` no longer select `productidname`, which Dataverse refuses.
+- `dv data import` sets the state of a new product, which Dataverse creates in Draft.
+- `dv data import` leaves `statecode` out of a create when the metadata says it is not valid for a create (a price list).
+- `dv plugin unpack` writes the `Configuration` of a step as `<Configuration>`, as an export does; before, it wrote `<CustomConfiguration>`, which a solution import ignores, so the step arrived with an empty configuration.
+- `dv plugin register` no longer times out on a large assembly: it sends the assembly, each type, each Custom API and each step with its images in its own small change set, as many at the same time as Dataverse recommends, and a request waits up to 900 seconds (or `--timeout`), not 120.
+- When a change set of `dv plugin register` fails, only that change set is undone; the error gives the number applied, and a second run completes the registration.
+
 ## [1.9.0] - 2026-12-17
 
 ### Added
@@ -446,7 +464,8 @@ First public release, on npm as `@ppdostudio/ppdo-cli`. Free to use under the pp
 - The config is JSON, with a JSON schema for editors.
 - `THIRD-PARTY-NOTICES` lists the open source packages bundled into ppdo-cli and their licences.
 
-[Unreleased]: https://github.com/PPDOStudio/ppdo-cli-release/compare/v1.9.0...HEAD
+[Unreleased]: https://github.com/PPDOStudio/ppdo-cli-release/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.10.0
 [1.9.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.9.0
 [1.8.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.8.0
 [1.7.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.7.0

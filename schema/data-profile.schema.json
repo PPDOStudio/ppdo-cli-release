@@ -41,6 +41,18 @@
           { "$ref": "#/$defs/relationship" }
         ]
       }
+    },
+    "lookupKeys": {
+      "type": ["object", "null"],
+      "description": "The lookup keys, by table: the columns that identify one record of a table that each environment makes itself (a unit, a unit group, a currency). A data file or an overlay can then write a lookup to it as { <column>: <value>, ... } in place of a GUID, and the export writes it so. The import finds the one record that has the values in the target, and stops if there is none or more than one. The table must not have data files.",
+      "propertyNames": { "$ref": "#/$defs/logicalName" },
+      "additionalProperties": {
+        "type": "array",
+        "description": "The columns of the key, for example [isocurrencycode] or [name, uomscheduleid]. A column that is a lookup has the key of its own target (a map) or a GUID.",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": { "$ref": "#/$defs/logicalName" }
+      }
     }
   },
   "$defs": {
