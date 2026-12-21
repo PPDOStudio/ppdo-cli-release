@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.1] - 2026-12-21
+
+### Fixed
+
+- `spec apply` takes over the default view of a table it creates ("Active <plural>") when a spec view has that name; before, it added a second default view with the same name, and the next `spec plan` showed the view as an `update`.
+
 ## [1.10.0] - 2026-12-21
 
 ### Added
@@ -464,7 +470,8 @@ First public release, on npm as `@ppdostudio/ppdo-cli`. Free to use under the pp
 - The config is JSON, with a JSON schema for editors.
 - `THIRD-PARTY-NOTICES` lists the open source packages bundled into ppdo-cli and their licences.
 
-[Unreleased]: https://github.com/PPDOStudio/ppdo-cli-release/compare/v1.10.0...HEAD
+[Unreleased]: https://github.com/PPDOStudio/ppdo-cli-release/compare/v1.10.1...HEAD
+[1.10.1]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.10.1
 [1.10.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.10.0
 [1.9.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.9.0
 [1.8.0]: https://github.com/PPDOStudio/ppdo-cli-release/releases/tag/v1.8.0
